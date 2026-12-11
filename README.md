@@ -43,7 +43,17 @@ EMAIL_TO=you@example.com
 | `SMTP_FROM` | `SMTP_USER` | Sender address |
 | `MARKET_HOURS_THRESHOLD_PERCENT` | `10` | Absolute move threshold from 9:30 AM to 4:00 PM Eastern, Monday-Friday |
 | `MONITOR_INTERVAL_MINUTES` | `15` | Market polling interval |
-| `STOCK_SYMBOLS` | built-in liquid-stock and ETF list | Comma-separated symbol list |
+| `STOCK_SYMBOLS` | Nasdaq stock and ETF screener results | Comma-separated override list |
+| `STOCK_SYMBOL_LIMIT` | `3000` | Maximum stocks loaded from the Nasdaq screener |
+| `ETF_SYMBOL_LIMIT` | `1000` | Maximum ETFs loaded from the Nasdaq screener |
+| `MINIMUM_STOCK_VOLUME` | `100000` | Minimum daily volume for dynamic stock symbols |
+| `YAHOO_QUOTE_CONCURRENCY` | `3` | Maximum concurrent Yahoo quote requests |
+| `YAHOO_QUOTE_REQUEST_DELAY_MS` | `150` | Delay between requests from each worker |
+| `YAHOO_QUOTE_MAX_RETRIES` | `3` | Retry count for Yahoo 429 and 5xx responses |
+| `YAHOO_QUOTE_RETRY_DELAY_MS` | `1500` | Initial exponential backoff delay |
+| `ACTIVITY_LOG_DIR` | `logs` | Directory for daily Nasdaq and Yahoo API activity logs |
+| `ACTIVITY_LOG_MAX_BYTES` | `10485760` | Log rotation threshold (10 MB) |
+| `ACTIVITY_LOG_MAX_ARCHIVES` | `5` | Number of rotated log archives to retain |
 
 ## Run checks
 

@@ -1,6 +1,7 @@
 export type StockQuote = {
   symbol: string;
   name: string;
+  securityType: "STOCK" | "ETF";
   price: number;
   previousClose: number;
   changePercent: number;

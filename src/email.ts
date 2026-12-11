@@ -1,6 +1,7 @@
 import nodemailer from "nodemailer";
 import type { StockChange } from "./types.ts";
 import { createHtmlReport, createPdfReport } from "./report.ts";
+import { formatMarketDate } from "./time.ts";
 
 type EmailConfig = {
   host: string;
@@ -46,7 +47,7 @@ export async function sendReport(
     auth: { user: config.user, pass: config.pass },
   });
 
-  const date = generatedAt.toISOString().slice(0, 10);
+  const date = formatMarketDate(generatedAt);
   const pdf = await createPdfReport(changes, thresholdPercent, generatedAt);
   await transporter.sendMail({
     from: config.from,

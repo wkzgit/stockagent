@@ -4,10 +4,10 @@ import { findChanges } from "./report.ts";
 import { getMonitorConfig } from "./index.ts";
 
 async function sendCurrentReport(): Promise<void> {
-  const config = getMonitorConfig();
+  const config = await getMonitorConfig();
   getEmailConfig();
   const thresholdPercent = config.marketHoursThresholdPercent;
-  const { quotes, errors } = await fetchQuotes(getConfiguredSymbols());
+  const { quotes, errors } = await fetchQuotes(await getConfiguredSymbols());
   if (errors.length > 0) {
     console.error(`Quote errors: ${errors.join("; ")}`);
   }
