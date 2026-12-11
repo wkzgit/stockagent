@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createPdfReport, findChanges } from "../src/report.ts";
 import { getTriggeredChanges, isUSMarketHours, updateAlertedChanges } from "../src/index.ts";
+import { getConfiguredSymbols } from "../src/market.ts";
 import type { StockQuote } from "../src/types.ts";
 
 const quote = (symbol: string, price: number, previousClose: number): StockQuote => ({
@@ -22,9 +23,9 @@ test("findChanges includes moves at or above the threshold", () => {
     quote("SMALL", 129, 100),
   ], 30);
 
-  assert.deepEqual(changes.map((item) => item.symbol), ["DOWN", "UP"]);
-  assert.equal(changes[0]?.direction, "down");
-  assert.equal(changes[1]?.direction, "up");
+  assert.deepEqual(changes.map((item) => item.symbol), ["UP", "DOWN"]);
+  assert.equal(changes[0]?.direction, "up");
+  assert.equal(changes[1]?.direction, "down");
 });
 
 test("createPdfReport generates a PDF document", async () => {
@@ -57,4 +58,21 @@ test("triggered changes exclude stocks already qualifying", () => {
     ], 10), previouslyAlerted).map((change) => change.symbol),
     ["XYZ"],
   );
+});
+
+test("default symbols include the S&P 500 constituents and ETFs", () => {
+  const previous = process.env.STOCK_SYMBOLS;
+  delete process.env.STOCK_SYMBOLS;
+
+  try {
+    const symbols = getConfiguredSymbols();
+    assert.ok(symbols.length >= 500);
+    assert.ok(symbols.includes("AAPL"));
+    assert.ok(symbols.includes("SPY"));
+    assert.ok(symbols.includes("XLRE"));
+    assert.ok(symbols.includes("SOXL"));
+  } finally {
+    if (previous === undefined) delete process.env.STOCK_SYMBOLS;
+    else process.env.STOCK_SYMBOLS = previous;
+  }
 });

@@ -16,7 +16,7 @@ export function findChanges(quotes: StockQuote[], thresholdPercent: number): Sto
       ...quote,
       direction: quote.changePercent >= 0 ? "up" as const : "down" as const,
     }))
-    .sort((a, b) => Math.abs(b.changePercent) - Math.abs(a.changePercent));
+    .sort((a, b) => b.changePercent - a.changePercent);
 }
 
 export function createHtmlReport(
