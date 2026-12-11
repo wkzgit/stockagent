@@ -5,6 +5,11 @@ const DEFAULT_SYMBOLS = [
   "AVGO", "LLY", "JPM", "WMT", "XOM", "UNH", "ORCL", "COST", "MA", "PG",
   "HD", "NFLX", "BAC", "CRM", "KO", "AMD", "PEP", "TMO", "ADBE", "CSCO",
   "QCOM", "INTU", "TXN", "IBM", "CAT", "GE", "MCD", "V", "DIS", "NKE",
+  "SPY", "QQQ", "IWM", "DIA", "VTI", "VOO", "IVV", "SCHB", "QQQM", "RSP",
+  "VT", "VEA", "IEFA", "IEMG", "VWO", "EFA", "EWZ", "EEM", "XLK", "XLF",
+  "XLE", "XLV", "XLI", "XLB", "XLY", "XLP", "XLC", "XLU", "XOP", "SMH",
+  "SOXX", "ARKK", "XBI", "TAN", "LIT", "URA", "GLD", "SLV", "USO", "UNG",
+  "HYG", "LQD", "TLT", "IEF", "SHY", "BND", "AGG",
 ];
 
 export function getConfiguredSymbols(): string[] {

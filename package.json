@@ -6,15 +6,18 @@
   "scripts": {
     "build": "tsc",
     "start": "node --env-file-if-exists=.env src/index.ts",
+    "send-report": "node --env-file-if-exists=.env src/send-report.ts",
     "check": "tsc --noEmit",
     "test": "node --test --experimental-strip-types test/*.test.ts"
   },
   "dependencies": {
-    "nodemailer": "^10.6.6"
+    "nodemailer": "^10.6.6",
+    "pdfkit": "^0.21.0"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
     "@types/nodemailer": "^7.0.4",
+    "@types/pdfkit": "^0.17.7",
     "typescript": "^5.9.3"
   },
   "engines": {

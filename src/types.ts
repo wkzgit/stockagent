@@ -15,9 +15,6 @@ export type StockChange = StockQuote & {
 
 export type MonitorConfig = {
   symbols: string[];
-  thresholdPercent: number;
+  marketHoursThresholdPercent: number;
   intervalMinutes: number;
-  reportHour: number;
-  reportMinute: number;
-  timezone: string;
 };

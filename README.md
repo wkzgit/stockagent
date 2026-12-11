@@ -2,9 +2,10 @@
 
 A Node.js/TypeScript agent that:
 
-- Polls configured US stocks for live prices.
-- Reports stocks whose current price moves more than 30% above or below the previous close.
-- Sends an HTML report and CSV attachment every day at 9:00 AM in a configurable timezone.
+- Polls configured US stocks and ETFs for live prices.
+- Monitors only during regular US market hours.
+- Reports moves of more than 10%.
+- Sends a PDF report only when a stock or ETF first qualifies or changes direction.
 
 ## Setup
 
@@ -40,12 +41,9 @@ EMAIL_TO=you@example.com
 | `SMTP_USER` | required | SMTP login |
 | `SMTP_PASS` | required | SMTP password |
 | `SMTP_FROM` | `SMTP_USER` | Sender address |
-| `PRICE_CHANGE_THRESHOLD_PERCENT` | `30` | Absolute move threshold |
-| `MONITOR_INTERVAL_MINUTES` | `5` | Market polling interval |
-| `REPORT_HOUR` | `9` | Daily report hour, 24-hour time |
-| `REPORT_MINUTE` | `0` | Daily report minute |
-| `REPORT_TIMEZONE` | `America/Los_Angeles` | IANA timezone |
-| `STOCK_SYMBOLS` | built-in liquid-stock list | Comma-separated symbol list |
+| `MARKET_HOURS_THRESHOLD_PERCENT` | `10` | Absolute move threshold from 9:30 AM to 4:00 PM Eastern, Monday-Friday |
+| `MONITOR_INTERVAL_MINUTES` | `15` | Market polling interval |
+| `STOCK_SYMBOLS` | built-in liquid-stock and ETF list | Comma-separated symbol list |
 
 ## Run checks
 
@@ -55,6 +53,14 @@ npm test
 npm run build
 npm start
 ```
+
+To generate and send a report immediately:
+
+```bash
+npm run send-report
+```
+
+This command is available at any time and does not depend on market monitoring being active.
 
 ## Screen shots
 

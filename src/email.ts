@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 import type { StockChange } from "./types.ts";
-import { createCsv, createHtmlReport } from "./report.ts";
+import { createHtmlReport, createPdfReport } from "./report.ts";
 
 type EmailConfig = {
   host: string;
@@ -47,15 +47,16 @@ export async function sendReport(
   });
 
   const date = generatedAt.toISOString().slice(0, 10);
+  const pdf = await createPdfReport(changes, thresholdPercent, generatedAt);
   await transporter.sendMail({
     from: config.from,
     to: config.to,
-    subject: `Stock Market Alert: ${changes.length} stock(s) above ${thresholdPercent}%`,
+    subject: `Stock Market Alert: ${changes.length} stock(s)/ETF(s) above ${thresholdPercent}%`,
     html: createHtmlReport(changes, thresholdPercent, generatedAt),
     attachments: [{
-      filename: `stock-alert-${date}.csv`,
-      content: createCsv(changes),
-      contentType: "text/csv",
+      filename: `stock-alert-${date}.pdf`,
+      content: pdf,
+      contentType: "application/pdf",
     }],
   });
 }

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createCsv, findChanges } from "../src/report.ts";
+import { createPdfReport, findChanges } from "../src/report.ts";
+import { getTriggeredChanges, isUSMarketHours, updateAlertedChanges } from "../src/index.ts";
 import type { StockQuote } from "../src/types.ts";
 
 const quote = (symbol: string, price: number, previousClose: number): StockQuote => ({
@@ -26,13 +27,34 @@ test("findChanges includes moves at or above the threshold", () => {
   assert.equal(changes[1]?.direction, "up");
 });
 
-test("createCsv escapes names containing quotes", () => {
-  const changes = findChanges([{
-    ...quote("ABC", 140, 100),
-    name: 'Example "Inc"',
-  }], 30);
-  const csv = createCsv(changes);
+test("createPdfReport generates a PDF document", async () => {
+  const pdf = await createPdfReport([
+    findChanges([quote("ABC", 140, 100)], 30)[0]!,
+  ], 30, new Date("2026-01-01T12:00:00Z"));
 
-  assert.match(csv, /"Example ""Inc"""/);
-  assert.match(csv, /"40"/);
+  assert.equal(pdf.subarray(0, 4).toString("ascii"), "%PDF");
+  assert.ok(pdf.length > 500);
+});
+
+test("isUSMarketHours excludes weekends and off-hours", () => {
+  assert.equal(isUSMarketHours(new Date("2026-01-05T14:30:00Z")), true);
+  assert.equal(isUSMarketHours(new Date("2026-01-05T20:59:00Z")), true);
+  assert.equal(isUSMarketHours(new Date("2026-01-05T21:00:00Z")), false);
+  assert.equal(isUSMarketHours(new Date("2026-01-05T13:00:00Z")), false);
+  assert.equal(isUSMarketHours(new Date("2026-01-03T14:30:00Z")), false);
+});
+
+test("triggered changes exclude stocks already qualifying", () => {
+  const previouslyAlerted = new Map();
+  const initial = findChanges([quote("ABC", 140, 100)], 10);
+  updateAlertedChanges(previouslyAlerted, initial);
+
+  assert.deepEqual(getTriggeredChanges(initial, previouslyAlerted), []);
+  assert.deepEqual(
+    getTriggeredChanges(findChanges([
+      quote("ABC", 140, 100),
+      quote("XYZ", 70, 100),
+    ], 10), previouslyAlerted).map((change) => change.symbol),
+    ["XYZ"],
+  );
 });
