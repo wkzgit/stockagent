@@ -2,6 +2,7 @@ import { fetchQuotes, getConfiguredSymbols } from "./market.ts";
 import { sendReport, getEmailConfig } from "./email.ts";
 import { findChanges } from "./report.ts";
 import type { MonitorConfig, StockChange } from "./types.ts";
+import { formatMarketDateTime } from "./time.ts";
 
 function positiveNumber(name: string, fallback: number): number {
   const value = process.env[name];
@@ -13,9 +14,9 @@ function positiveNumber(name: string, fallback: number): number {
   return parsed;
 }
 
-export function getMonitorConfig(): MonitorConfig {
+export async function getMonitorConfig(): Promise<MonitorConfig> {
   return {
-    symbols: getConfiguredSymbols(),
+    symbols: await getConfiguredSymbols(),
     marketHoursThresholdPercent: positiveNumber("MARKET_HOURS_THRESHOLD_PERCENT", 10),
     intervalMinutes: positiveNumber("MONITOR_INTERVAL_MINUTES", 15),
   };
@@ -51,11 +52,11 @@ export async function runMonitor(config: MonitorConfig): Promise<StockChange[]> 
   latestChanges = findChanges(quotes, thresholdPercent);
 
   if (latestChanges.length > 0) {
-    console.log(`[${new Date().toISOString()}] Alert: ${latestChanges.map((stock) =>
+    console.log(`[${formatMarketDateTime(new Date())}] Alert: ${latestChanges.map((stock) =>
       `${stock.symbol} ${stock.changePercent >= 0 ? "+" : ""}${stock.changePercent.toFixed(2)}%`
     ).join(", ")}`);
   } else {
-    console.log(`[${new Date().toISOString()}] No stocks exceeded ${thresholdPercent}%`);
+    console.log(`[${formatMarketDateTime(new Date())}] No stocks exceeded ${thresholdPercent}%`);
   }
 
   if (errors.length > 0) {
@@ -105,7 +106,7 @@ export function start(config: MonitorConfig): void {
       if (triggered.length > 0) {
         await sendReport(triggered, config.marketHoursThresholdPercent);
         console.log(
-          `[${new Date().toISOString()}] Alert report sent: `
+          `[${formatMarketDateTime(new Date())}] Alert report sent: `
           + triggered.map((stock) => `${stock.symbol} ${stock.changePercent >= 0 ? "+" : ""}${stock.changePercent.toFixed(2)}%`).join(", "),
         );
       }
@@ -129,10 +130,12 @@ const isEntryPoint = process.argv[1]?.endsWith("/src/index.ts")
   || process.argv[1]?.endsWith("\\src\\index.ts");
 
 if (isEntryPoint) {
-  try {
-    start(getMonitorConfig());
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
-    process.exitCode = 1;
-  }
+  void (async () => {
+    try {
+      start(await getMonitorConfig());
+    } catch (error) {
+      console.error(error instanceof Error ? error.message : error);
+      process.exitCode = 1;
+    }
+  })();
 }
