@@ -1,4 +1,5 @@
 import type { StockChange, StockQuote } from "./types.ts";
+import PDFDocument from "pdfkit";
 
 function escapeHtml(value: string): string {
   return value
@@ -54,20 +55,48 @@ export function createHtmlReport(
     </div>`;
 }
 
-export function createCsv(changes: StockChange[]): string {
-  const csvCell = (value: string | number): string =>
-    `"${String(value).replaceAll('"', '""')}"`;
-  const lines = [
-    ["symbol", "name", "price", "previous_close", "change_percent", "currency", "direction"].join(","),
-    ...changes.map((stock) => [
-      csvCell(stock.symbol),
-      csvCell(stock.name),
-      csvCell(stock.price),
-      csvCell(stock.previousClose),
-      csvCell(stock.changePercent),
-      csvCell(stock.currency),
-      csvCell(stock.direction),
-    ].join(",")),
-  ];
-  return lines.join("\n");
+export async function createPdfReport(
+  changes: StockChange[],
+  thresholdPercent: number,
+  generatedAt = new Date(),
+): Promise<Buffer> {
+  return await new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    const document = new PDFDocument({ size: "LETTER", margin: 50 });
+    document.on("data", (chunk: Buffer) => chunks.push(chunk));
+    document.on("end", () => resolve(Buffer.concat(chunks)));
+    document.on("error", reject);
+
+    document.fontSize(20).text("Stock Market Alert", { align: "left" });
+    document.moveDown(0.35);
+    document.fontSize(11)
+      .fillColor("#374151")
+      .text(`Stocks and ETFs with a move of at least ${thresholdPercent}% compared with the previous close.`);
+    document.moveDown(0.15);
+    document.fontSize(9)
+      .fillColor("#6b7280")
+      .text(`Generated ${generatedAt.toISOString()}`);
+    document.moveDown();
+
+    if (changes.length === 0) {
+      document.fontSize(12)
+        .fillColor("#111827")
+        .text(`No stocks or ETFs moved at least ${thresholdPercent}%.`);
+    } else {
+      for (const stock of changes) {
+        const changeText = `${stock.changePercent >= 0 ? "+" : ""}${stock.changePercent.toFixed(2)}%`;
+        document.fontSize(11)
+          .fillColor("#111827")
+          .text(`${stock.symbol} - ${stock.name}`, { continued: true })
+          .fillColor(stock.direction === "up" ? "#137a2c" : "#b42318")
+          .text(`  ${changeText}`, { align: "right" });
+        document.fontSize(9)
+          .fillColor("#4b5563")
+          .text(`Current: ${stock.price.toFixed(2)} ${stock.currency}  |  Previous close: ${stock.previousClose.toFixed(2)}`);
+        document.moveDown(0.6);
+      }
+    }
+
+    document.end();
+  });
 }
