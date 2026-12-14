@@ -76,5 +76,4 @@ This command is available at any time and does not depend on market monitoring b
 ## Screen shots
 
 Sample email and PDF content sent by the agent
-<img width="794" height="675" alt="Sample email and PDF content sent by the agent" src="https://github.com/user-attachments/assets/ef2d3fbb-4d02-4fad-ad6e-933e6c7de15c" />
-
+<img width="780" height="637" alt="stockmonitor" src="https://github.com/user-attachments/assets/4d845071-dd44-4e23-a7d9-0f498f5e3705" />
